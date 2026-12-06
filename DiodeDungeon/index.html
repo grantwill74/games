@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- cover: the canvas goes under the notch and the home bar, and the
+         player insets its own controls by what the safe areas report -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <title>diode-dungeon</title>
+
+    <style type="text/css">
+        html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1a1c2c; }
+
+        /* The canvas fills what the browser leaves to the page; the player
+           fills that itself, so nothing here has to know about the notch. */
+        #canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+
+        /* The gate that starts the player — and the gesture the browser wants
+           before it lets the page make a sound. */
+        #game-frame {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font: 44px monospace;
+            cursor: pointer;
+            background: #1a1c2c;
+        }
+
+        .modal { display: none; position: fixed; z-index: 1; padding-top: 100px; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, .4); }
+        .modal-content { color: #333c57; position: relative; background-color: #fefefe; margin: auto; padding: 2px 16px; border: 1px solid #888; width: 500px; box-shadow: 0 4px 8px 0 rgba(0, 0, 0, .2), 0 6px 20px 0 rgba(0, 0, 0, .19); }
+        .close { color: #000; float: right; font-size: 28px; font-weight: 700; }
+        .close:focus, .close:hover { color: #000; text-decoration: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- The one page: the site's player and, with two things rewritten by
+         the client, the index.html of every exported game — the title below
+         becomes the game's name, and the empty argument list of the Module
+         object becomes the cartridge it embeds. Do not write that empty
+         list anywhere else in this file: the client patches the first one
+         it finds, and a mention in a comment would take its place.
+
+         The on-screen controls are the player's own now, drawn into the
+         canvas, so the page carries none. -->
+
+    <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()" onmousedown="window.focus()"></canvas>
+
+    <div id="game-frame">- CLICK TO PLAY -</div>
+
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times</span>
+            <p>Select a file to add to the computer</p>
+            <p><input type="file" id="upload-input"></p>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        var Module = {canvas: document.getElementById('canvas'), arguments: ['cart.tic']};
+
+        const gameFrame = document.getElementById('game-frame')
+
+        gameFrame.addEventListener('click', function() {
+            let scriptTag = document.createElement('script'), // create a script tag
+            firstScriptTag = document.getElementsByTagName('script')[0]; // find the first script tag in the document
+            scriptTag.src = 'tic80.js'; // set the source of the script to your script
+            firstScriptTag.parentNode.insertBefore(scriptTag, firstScriptTag); // append the script to the DOM
+            this.remove()
+            // Focus canvas to ensure keyboard events are routed to the game
+            document.getElementById('canvas').focus()
+        });
+    </script>
+</body>
+</html>
